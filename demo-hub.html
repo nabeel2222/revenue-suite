@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QuoteCraft Revenue Suite — Live Interactive Demo</title>
+    <style>
+      :root {
+        --bg: #0f172a;
+        --panel: #ffffff;
+        --surface: #f8fafc;
+        --border: #e2e8f0;
+        --text: #0f172a;
+        --muted: #64748b;
+        --brand: #4f46e5;
+        --teal: #0f766e;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+        background: #f1f5f9;
+        color: var(--text);
+      }
+      .topbar {
+        background: var(--bg);
+        color: #fff;
+        padding: 16px 24px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        position: sticky;
+        top: 0;
+        z-index: 20;
+      }
+      .topbar h1 { margin: 0; font-size: 18px; font-weight: 800; }
+      .topbar p { margin: 2px 0 0; font-size: 12px; color: #94a3b8; }
+      .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+      .nav-btn {
+        border: 1px solid #334155;
+        background: #1e293b;
+        color: #e2e8f0;
+        padding: 8px 14px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .nav-btn.active {
+        background: var(--brand);
+        border-color: var(--brand);
+        color: #fff;
+      }
+      .container {
+        max-width: 1220px;
+        margin: 24px auto;
+        padding: 0 16px 48px;
+      }
+      .section { display: none; }
+      .section.active { display: block; }
+
+      /* Simulated WhatsApp Web + Side Panel Split */
+      .browser-frame {
+        background: #fff;
+        border: 1px solid #cbd5e1;
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 20px 50px rgba(15, 23, 42, 0.12);
+      }
+      .chrome-bar {
+        background: #e2e8f0;
+        padding: 10px 14px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border-bottom: 1px solid #cbd5e1;
+      }
+      .dots { display: flex; gap: 6px; }
+      .dot { width: 11px; height: 11px; border-radius: 50%; }
+      .dot.r { background: #ef4444; }
+      .dot.y { background: #f59e0b; }
+      .dot.g { background: #10b981; }
+      .url-pill {
+        flex: 1;
+        background: #fff;
+        border-radius: 999px;
+        padding: 5px 14px;
+        font-size: 12px;
+        color: #334155;
+        font-family: monospace;
+      }
+      .ext-pill {
+        background: linear-gradient(135deg, #4f46e5, #0f766e);
+        color: #fff;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 5px 10px;
+        border-radius: 7px;
+      }
+      .split-view {
+        display: grid;
+        grid-template-columns: 1fr 390px;
+        min-height: 700px;
+      }
+      @media (max-width: 900px) {
+        .split-view { grid-template-columns: 1fr; }
+      }
+      .wa-mock {
+        background: #efeae2;
+        display: flex;
+        flex-direction: column;
+        border-right: 2px solid #cbd5e1;
+      }
+      .wa-header {
+        background: #f0f2f5;
+        padding: 12px 18px;
+        border-bottom: 1px solid #d1d7db;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .wa-avatar {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: #0f766e;
+        color: #fff;
+        font-weight: 700;
+        display: grid;
+        place-items: center;
+      }
+      .wa-chat {
+        flex: 1;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .bubble {
+        max-width: 78%;
+        padding: 10px 14px;
+        border-radius: 10px;
+        font-size: 13.5px;
+        line-height: 1.45;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+      }
+      .bubble.in { background: #fff; align-self: flex-start; }
+      .bubble.out { background: #d9fdd3; align-self: flex-end; }
+      .bubble small { display: block; margin-top: 4px; font-size: 10.5px; color: #64748b; text-align: right; }
+      .wa-hint {
+        background: #fffbeb;
+        border-top: 1px solid #fde68a;
+        padding: 12px 18px;
+        font-size: 12.5px;
+        color: #92400e;
+      }
+      .sidepanel-iframe {
+        width: 100%;
+        height: 720px;
+        border: none;
+        display: block;
+      }
+
+      /* Track 2 & 3 styling */
+      .calcs-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 28px;
+      }
+      .banner-info {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 16px 20px;
+        margin-bottom: 20px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+      }
+      .banner-info h2 { margin: 0 0 4px; font-size: 17px; }
+      .banner-info p { margin: 0; font-size: 13px; color: var(--muted); }
+      .badge-ok {
+        background: #dcfce7;
+        color: #166534;
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .wf-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+        gap: 20px;
+      }
+      .wf-card {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 20px;
+      }
+      .wf-card h3 { margin: 0 0 8px; font-size: 16px; }
+      .wf-steps {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-top: 14px;
+      }
+      .wf-node {
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        border-left: 4px solid var(--brand);
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .wf-node span {
+        display: block;
+        font-weight: 400;
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <h1>QuoteCraft Revenue Suite — Live Demo</h1>
+        <p>Track 1 Chrome Extension • Track 2 WordPress/Drop-In Calculators • Track 3 n8n WhatsApp AI Workflows</p>
+      </div>
+      <nav class="nav-tabs" aria-label="Demo tracks">
+        <button type="button" class="nav-btn active" data-target="track-1">1. Chrome Extension (WhatsApp)</button>
+        <button type="button" class="nav-btn" data-target="track-2">2. WordPress &amp; Web Calculators</button>
+        <button type="button" class="nav-btn" data-target="track-3">3. n8n WhatsApp AI Flows</button>
+      </nav>
+    </header>
+
+    <main class="container">
+      <!-- TRACK 1: CHROME EXTENSION SIDE PANEL DEMO -->
+      <section class="section active" id="track-1">
+        <div class="banner-info">
+          <div>
+            <h2>Track 1: QuoteCraft – PDF Quote &amp; Invoice for WhatsApp (Live Side Panel)</h2>
+            <p>Try it right now on the right → click a Catalog chip, enter a customer name, and click <strong>Download Branded PDF</strong> or <strong>Copy Chat Summary</strong>.</p>
+          </div>
+          <span class="badge-ok">Try Pro Key: QCPRO-GUMF-T5O6-XTTJ</span>
+        </div>
+
+        <div class="browser-frame">
+          <div class="chrome-bar">
+            <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+            <div class="url-pill">https://web.whatsapp.com</div>
+            <div class="ext-pill">⚡ QuoteCraft Side Panel Open</div>
+          </div>
+          <div class="split-view">
+            <div class="wa-mock">
+              <div class="wa-header">
+                <div class="wa-avatar">AR</div>
+                <div>
+                  <strong>Ali Raza (Solar Inquiry - DHA Lahore)</strong>
+                  <div style="font-size: 12px; color: #64748b;">online • +92 300 1234567</div>
+                </div>
+              </div>
+              <div class="wa-chat">
+                <div class="bubble in">
+                  Assalam-o-Alaikum! Monthly electricity bill is around 750 units. Can you send me a quick quotation for a 10kW hybrid solar system with installation?
+                  <small>02:11 AM</small>
+                </div>
+                <div class="bubble out">
+                  Wa-Alaikum-Salam Ali! Sure — generating your branded PDF quotation right now, sending in 5 seconds.
+                  <small>02:12 AM ✓✓</small>
+                </div>
+                <div class="bubble in">
+                  Great, please include net metering charges and payment terms too.
+                  <small>02:12 AM</small>
+                </div>
+              </div>
+              <div class="wa-hint">
+                <strong>How sellers use QuoteCraft:</strong> Keep WhatsApp Web open on the left, tap saved items in the QuoteCraft Side Panel on the right, download the branded PDF + paste the formatted summary straight into this chat. Zero switching to Word/Canva/Excel!
+              </div>
+            </div>
+            <iframe
+              class="sidepanel-iframe"
+              src="/apps/quickquote-extension/dist/sidepanel.html"
+              title="QuoteCraft Chrome Side Panel Live Demo"
+            ></iframe>
+          </div>
+        </div>
+      </section>
+
+      <!-- TRACK 2: DROP-IN SHADOW DOM & WORDPRESS CALCULATORS -->
+      <section class="section" id="track-2">
+        <div class="banner-info">
+          <div>
+            <h2>Track 2: Drop-In Shadow DOM Calculators &amp; WordPress .zip Plugin</h2>
+            <p>All 3 presets below run from a single self-contained JS bundle (<code>quote-widget.js</code>) packaged inside <code>wp-quote-calculator.zip</code>. Drag sliders &amp; click Download PDF!</p>
+          </div>
+          <span class="badge-ok">100% Client-Side • Zero Hosting</span>
+        </div>
+
+        <div class="calcs-stack">
+          <div
+            data-quickquote-calc="solar-quote"
+            data-company="SunPeak Solar EPC"
+            data-color="#0F766E"
+            data-currency="USD"
+            data-whatsapp="+15550102020"
+          ></div>
+
+          <div
+            data-quickquote-calc="saas-roi"
+            data-company="FlowScale Automation"
+            data-color="#4F46E5"
+            data-currency="USD"
+          ></div>
+
+          <div
+            data-quickquote-calc="contractor-estimate"
+            data-company="PrimeCraft Renovations"
+            data-color="#1D4ED8"
+            data-currency="USD"
+          ></div>
+        </div>
+      </section>
+
+      <!-- TRACK 3: N8N WHATSAPP AI WORKFLOWS -->
+      <section class="section" id="track-3">
+        <div class="banner-info">
+          <div>
+            <h2>Track 3: Importable n8n + WhatsApp Business AI Workflows</h2>
+            <p>Ready-to-import JSON workflows inside <code>apps/n8n-whatsapp-templates/workflows/</code> with local Docker Compose setup.</p>
+          </div>
+          <span class="badge-ok">2 Production Workflows Validated</span>
+        </div>
+
+        <div class="wf-grid">
+          <div class="wf-card">
+            <h3>Workflow 01: D2C WhatsApp COD Order Verifier</h3>
+            <p style="font-size: 13px; color: #475569; margin: 0;">Cuts fake Cash-on-Delivery returns for Shopify &amp; WooCommerce stores automatically.</p>
+            <div class="wf-steps">
+              <div class="wf-node">1. Shopify / WooCommerce Order Webhook<span>Receives new COD order payload in real time</span></div>
+              <div class="wf-node">2. Normalize Phone (E.164) &amp; Format Urdu/English Message<span>Auto-converts 0300... → 92300... &amp; flags invalid numbers (422)</span></div>
+              <div class="wf-node">3. Meta WhatsApp Cloud API Message<span>Sends instant 1-tap Confirm / Cancel message to buyer</span></div>
+              <div class="wf-node">4. Log Pending COD Order to Google Sheets<span>Tracks Order ID, Phone, Amount, City, and Status</span></div>
+            </div>
+          </div>
+
+          <div class="wf-card">
+            <h3>Workflow 02: 24/7 AI WhatsApp Lead Qualifier Bot</h3>
+            <p style="font-size: 13px; color: #475569; margin: 0;">Qualifies leads in English, Roman Urdu, or Arabic 24/7 and logs hot buyers to CRM.</p>
+            <div class="wf-steps">
+              <div class="wf-node">1. Meta WhatsApp Incoming Webhook<span>Captures prospect messages 24/7 with zero missed inquiries</span></div>
+              <div class="wf-node">2. Gemini Flash Structured AI Qualifier<span>Extracts intent, city, need, and 1–10 Lead Score as strict JSON</span></div>
+              <div class="wf-node">3. Instant Multilingual WhatsApp Reply<span>Replies in the exact language the customer wrote in</span></div>
+              <div class="wf-node">4. Log Qualified Lead to Google Sheets CRM<span>Flags Lead Score ≥ 8 as Hot Lead for instant human follow-up</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="/apps/wp-calculator-kit/dist/quote-widget.js"></script>
+    <script>
+      const buttons = document.querySelectorAll(".nav-btn");
+      const sections = document.querySelectorAll(".section");
+      buttons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.target;
+          buttons.forEach((b) => b.classList.toggle("active", b === btn));
+          sections.forEach((s) => s.classList.toggle("active", s.id === target));
+        });
+      });
+    </script>
+  </body>
+</html>

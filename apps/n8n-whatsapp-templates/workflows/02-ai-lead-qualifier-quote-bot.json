@@ -1,0 +1,188 @@
+{
+  "name": "02 - 24/7 AI WhatsApp Lead Qualifier & Instant Estimate Bot",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "whatsapp-incoming-lead",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "wa-incoming-webhook",
+      "name": "Meta WhatsApp Incoming Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [180, 260]
+    },
+    {
+      "parameters": {
+        "jsCode": "const payload = $input.first().json.body || $input.first().json;\nconst entry = payload.entry?.[0]?.changes?.[0]?.value;\nconst msg = entry?.messages?.[0];\nif (!msg || !msg.text?.body) {\n  return [{ json: { skip: true } }];\n}\nconst senderPhone = String(msg.from || '');\nconst senderName = String(entry?.contacts?.[0]?.profile?.name || 'WhatsApp Prospect');\nconst text = String(msg.text.body || '').trim();\nreturn [{ json: { skip: false, senderPhone, senderName, text, receivedAt: new Date().toISOString() } }];"
+      },
+      "id": "extract-wa-message",
+      "name": "Extract Incoming Message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [420, 260]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.skip }}",
+              "value2": false
+            }
+          ]
+        }
+      },
+      "id": "has-text-message",
+      "name": "Is Text Message?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [640, 260]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={{ $env.GEMINI_API_KEY }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"contents\": [{\n    \"parts\": [{\n      \"text\": \"You are a helpful sales assistant for a service/solar/real-estate business. Reply in the same language the customer used (English, Roman Urdu, or Arabic). Return STRICT JSON only with keys: intent (quote|support|spam), leadScore (1-10), city (string), estimatedNeed (string), replyText (short concise WhatsApp reply under 350 chars asking max 1 clarifying question or sharing a ballpark range). Customer Name: {{ $json.senderName }}. Message: {{ JSON.stringify($json.text) }}\"\n    }]\n  }],\n  \"generationConfig\": {\n    \"responseMimeType\": \"application/json\"\n  }\n}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "gemini-qualify",
+      "name": "AI Lead Qualifier (Gemini Flash)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [880, 180],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json;\nconst textCandidate = raw.candidates?.[0]?.content?.parts?.[0]?.text || '{}';\nlet parsed = { intent: 'quote', leadScore: 6, city: '', estimatedNeed: 'General inquiry', replyText: 'Thanks for reaching out! Please share your city and requirement so our team can send your instant PDF estimate.' };\ntry {\n  const obj = JSON.parse(textCandidate);\n  parsed = { ...parsed, ...obj };\n} catch {\n  // keep graceful fallback reply\n}\nconst lead = $('Extract Incoming Message').item.json;\nreturn [{ json: { ...lead, ...parsed, isHotLead: Number(parsed.leadScore) >= 8 } }];"
+      },
+      "id": "parse-ai-json",
+      "name": "Parse Structured AI Qualification",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1120, 180]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $env.WHATSAPP_PHONE_NUMBER_ID }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.WHATSAPP_ACCESS_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $json.senderPhone }}\",\n  \"type\": \"text\",\n  \"text\": { \"body\": {{ JSON.stringify($json.replyText) }} }\n}"
+      },
+      "id": "reply-customer-wa",
+      "name": "Reply to Prospect on WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1360, 180],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $env.GOOGLE_SHEET_ID }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Qualified_Leads",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $('Parse Structured AI Qualification').item.json.receivedAt }}",
+            "Name": "={{ $('Parse Structured AI Qualification').item.json.senderName }}",
+            "Phone": "={{ $('Parse Structured AI Qualification').item.json.senderPhone }}",
+            "Intent": "={{ $('Parse Structured AI Qualification').item.json.intent }}",
+            "Lead_Score": "={{ $('Parse Structured AI Qualification').item.json.leadScore }}",
+            "City": "={{ $('Parse Structured AI Qualification').item.json.city }}",
+            "Requirement": "={{ $('Parse Structured AI Qualification').item.json.estimatedNeed }}",
+            "Message": "={{ $('Parse Structured AI Qualification').item.json.text }}"
+          }
+        }
+      },
+      "id": "log-lead-sheets",
+      "name": "Log Lead to Google Sheets CRM",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [1600, 180]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"status\": \"received\" }"
+      },
+      "id": "ack-webhook",
+      "name": "Acknowledge Webhook 200",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1840, 260]
+    }
+  ],
+  "connections": {
+    "Meta WhatsApp Incoming Webhook": {
+      "main": [[{ "node": "Extract Incoming Message", "type": "main", "index": 0 }]]
+    },
+    "Extract Incoming Message": {
+      "main": [[{ "node": "Is Text Message?", "type": "main", "index": 0 }]]
+    },
+    "Is Text Message?": {
+      "main": [
+        [{ "node": "AI Lead Qualifier (Gemini Flash)", "type": "main", "index": 0 }],
+        [{ "node": "Acknowledge Webhook 200", "type": "main", "index": 0 }]
+      ]
+    },
+    "AI Lead Qualifier (Gemini Flash)": {
+      "main": [[{ "node": "Parse Structured AI Qualification", "type": "main", "index": 0 }]]
+    },
+    "Parse Structured AI Qualification": {
+      "main": [[{ "node": "Reply to Prospect on WhatsApp", "type": "main", "index": 0 }]]
+    },
+    "Reply to Prospect on WhatsApp": {
+      "main": [[{ "node": "Log Lead to Google Sheets CRM", "type": "main", "index": 0 }]]
+    },
+    "Log Lead to Google Sheets CRM": {
+      "main": [[{ "node": "Acknowledge Webhook 200", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "meta": {
+    "templateCategory": "AI WhatsApp Lead Qualification",
+    "createdBy": "QuoteCraft Revenue Suite"
+  }
+}

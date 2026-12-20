@@ -1,0 +1,161 @@
+{
+  "name": "01 - D2C WhatsApp COD Order Verifier & Google Sheets Sync",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cod-new-order",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "cod-webhook-trigger",
+      "name": "Shopify / WooCommerce Order Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [200, 260]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body || $input.first().json;\nconst rawPhone = String(body.phone || body.billing?.phone || body.customer?.phone || '');\nconst digits = rawPhone.replace(/[^\\d]/g, '');\nconst normalizedPhone = digits.startsWith('0') && digits.length === 11 ? '92' + digits.slice(1) : digits;\nconst orderId = String(body.order_number || body.id || 'ORD-' + Date.now());\nconst customerName = String(body.customer_name || body.billing?.first_name || body.customer?.first_name || 'Valued Customer');\nconst total = String(body.total_price || body.total || '0');\nconst currency = String(body.currency || 'PKR');\nconst city = String(body.city || body.shipping_address?.city || body.billing?.city || '');\nconst address = String(body.address || body.shipping_address?.address1 || body.billing?.address_1 || '');\n\nconst messageBody = `Assalam-o-Alaikum ${customerName}!\\n\\nShukriya for your COD order *#${orderId}* (${currency} ${total}).\\nDelivery Address: ${address}${city ? ', ' + city : ''}\\n\\nPlease reply:\\n*1* or *YES* to Confirm dispatch\\n*2* or *CANCEL* to cancel order`;\n\nreturn [{ json: { orderId, customerName, normalizedPhone, total, currency, city, address, messageBody, validPhone: normalizedPhone.length >= 10, timestamp: new Date().toISOString() } }];"
+      },
+      "id": "normalize-order",
+      "name": "Normalize Order & Phone (E.164)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 260]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.validPhone }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "check-valid-phone",
+      "name": "Valid Phone Number?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [680, 260]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $env.WHATSAPP_PHONE_NUMBER_ID }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.WHATSAPP_ACCESS_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"{{ $json.normalizedPhone }}\",\n  \"type\": \"text\",\n  \"text\": { \"body\": {{ JSON.stringify($json.messageBody) }} }\n}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "send-cod-whatsapp",
+      "name": "Send WhatsApp COD Confirmation",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [940, 180],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $env.GOOGLE_SHEET_ID }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "COD_Orders",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $('Normalize Order & Phone (E.164)').item.json.timestamp }}",
+            "Order_ID": "={{ $('Normalize Order & Phone (E.164)').item.json.orderId }}",
+            "Customer": "={{ $('Normalize Order & Phone (E.164)').item.json.customerName }}",
+            "Phone": "={{ $('Normalize Order & Phone (E.164)').item.json.normalizedPhone }}",
+            "Amount": "={{ $('Normalize Order & Phone (E.164)').item.json.currency }} {{ $('Normalize Order & Phone (E.164)').item.json.total }}",
+            "City": "={{ $('Normalize Order & Phone (E.164)').item.json.city }}",
+            "Status": "PENDING_CONFIRMATION"
+          }
+        }
+      },
+      "id": "log-order-sheets",
+      "name": "Log Pending COD to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [1180, 180]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"ok\": true, \"orderId\": \"{{ $('Normalize Order & Phone (E.164)').item.json.orderId }}\", \"status\": \"cod_confirmation_sent\" }"
+      },
+      "id": "respond-ok",
+      "name": "Respond 200 OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1420, 180]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"ok\": false, \"reason\": \"invalid_phone_number\", \"orderId\": \"{{ $json.orderId }}\" }",
+        "options": {
+          "responseCode": 422
+        }
+      },
+      "id": "respond-invalid-phone",
+      "name": "Respond Invalid Phone (Flag Order)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [940, 360]
+    }
+  ],
+  "connections": {
+    "Shopify / WooCommerce Order Webhook": {
+      "main": [[{ "node": "Normalize Order & Phone (E.164)", "type": "main", "index": 0 }]]
+    },
+    "Normalize Order & Phone (E.164)": {
+      "main": [[{ "node": "Valid Phone Number?", "type": "main", "index": 0 }]]
+    },
+    "Valid Phone Number?": {
+      "main": [
+        [{ "node": "Send WhatsApp COD Confirmation", "type": "main", "index": 0 }],
+        [{ "node": "Respond Invalid Phone (Flag Order)", "type": "main", "index": 0 }]
+      ]
+    },
+    "Send WhatsApp COD Confirmation": {
+      "main": [[{ "node": "Log Pending COD to Google Sheets", "type": "main", "index": 0 }]]
+    },
+    "Log Pending COD to Google Sheets": {
+      "main": [[{ "node": "Respond 200 OK", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "meta": {
+    "templateCategory": "D2C E-Commerce COD Automation",
+    "createdBy": "QuoteCraft Revenue Suite"
+  }
+}
