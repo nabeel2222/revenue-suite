@@ -17,7 +17,31 @@ import {
 } from "@quote-core";
 
 const FREE_DAILY_LIMIT = 5;
+const GUMROAD_PRODUCT_ID = "ViFyABSjnCzi-V0HBfE7xg==";
 const DEMO_STORAGE_PREFIX = "quotecraft_demo_";
+
+async function verifyGumroadLicenseKey(licenseKey: string): Promise<boolean> {
+  try {
+    const body = new URLSearchParams({
+      product_id: GUMROAD_PRODUCT_ID,
+      license_key: licenseKey,
+      increment_uses_count: "true",
+    });
+    const res = await fetch("https://api.gumroad.com/v2/licenses/verify", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: body.toString(),
+    });
+    if (!res.ok) return false;
+    const data = (await res.json()) as {
+      success?: boolean;
+      purchase?: { refunded?: boolean; chargebacked?: boolean };
+    };
+    return Boolean(data.success && !data.purchase?.refunded && !data.purchase?.chargebacked);
+  } catch {
+    return false;
+  }
+}
 
 async function storageGet(keys: string[]): Promise<Record<string, any>> {
   if (typeof chrome !== "undefined" && chrome.storage?.local) {
@@ -529,17 +553,35 @@ function bindEvents(): void {
   });
 
   $("activateLicenseBtn").addEventListener("click", async () => {
-    const rawKey = ($("licenseKeyInput") as HTMLInputElement).value.trim().toUpperCase();
-    if (!verifyProLicenseKey(rawKey)) {
-      showToast("Invalid license key format. Check your key and try again.");
+    const rawKey = ($("licenseKeyInput") as HTMLInputElement).value.trim();
+    if (!rawKey) {
+      showToast("Paste your Gumroad or QCPRO license key first.");
       return;
     }
-    licenseStatus = { isPro: true, key: rawKey };
-    await storageSet({ licenseStatus });
-    applyBrandTheme();
-    renderQuotaStatus();
-    populateBrandForm();
-    showToast("QuoteCraft Pro unlocked! Watermark removed.");
+
+    const activateBtn = $("activateLicenseBtn") as HTMLButtonElement;
+    activateBtn.disabled = true;
+    activateBtn.textContent = "Verifying...";
+
+    try {
+      let valid = verifyProLicenseKey(rawKey.toUpperCase());
+      if (!valid) {
+        valid = await verifyGumroadLicenseKey(rawKey);
+      }
+      if (!valid) {
+        showToast("Invalid license key. Check your key and try again.");
+        return;
+      }
+      licenseStatus = { isPro: true, key: rawKey };
+      await storageSet({ licenseStatus });
+      applyBrandTheme();
+      renderQuotaStatus();
+      populateBrandForm();
+      showToast("QuoteCraft Pro unlocked! Watermark removed.");
+    } finally {
+      activateBtn.disabled = false;
+      activateBtn.textContent = "Activate Pro";
+    }
   });
 
   $("deactivateLicenseBtn").addEventListener("click", async () => {

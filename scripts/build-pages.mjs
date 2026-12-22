@@ -114,8 +114,10 @@ const privacyHtml = `<!DOCTYPE html>
 
       <h2>4. Third-Party Services</h2>
       <p>
-        The Extension contains no third-party analytics, advertising SDKs, or remote code execution. When you click
-        "Send on WhatsApp", your browser opens a standard <code>wa.me</code> link directly with your quote summary.
+        The Extension contains no third-party analytics, advertising SDKs, or remote code execution. Only if you
+        optionally enter a Gumroad Pro license key and click "Activate Pro", the Extension sends that license key
+        to Gumroad's public license verification API (<code>api.gumroad.com</code>) to validate your purchase.
+        When you click "Send on WhatsApp", your browser opens a standard <code>wa.me</code> link directly with your quote summary.
       </p>
 
       <h2>5. Trademark Disclaimer</h2>

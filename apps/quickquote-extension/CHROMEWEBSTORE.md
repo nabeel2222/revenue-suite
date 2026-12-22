@@ -68,8 +68,7 @@ English
 |------------|------|---------------|
 | `sidePanel` | permissions | Displays the QuoteCraft quote and invoice builder beside the user's active browser tab (such as WhatsApp Web or Gmail) when the user clicks the toolbar icon. |
 | `storage` | permissions | Stores the user's business profile, saved product catalog, and daily quote count locally on the user's device so settings persist across browser sessions. |
-
-*(No `host_permissions` requested. QuoteCraft never reads webpage content or WhatsApp messages.)*
+| `https://api.gumroad.com/*` | host_permissions | Verifies optional Pro license keys with Gumroad's public license verification endpoint ONLY when a user manually enters a license key and clicks Activate Pro. Never accesses browsing data or other websites. |
 
 ## Privacy & Data Use
 
