@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QuoteCraft PDF</title>
+    <link rel="stylesheet" href="sidepanel.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="brand-lockup">
+        <span class="brand-badge" aria-hidden="true">QC</span>
+        <div>
+          <h1 class="app-title">QuoteCraft PDF</h1>
+          <p class="app-subtitle" id="headerCompanyPreview">My Business Studio</p>
+        </div>
+      </div>
+      <span class="tier-pill" id="tierPill">FREE</span>
+    </header>
+
+    <nav class="tab-bar" role="tablist" aria-label="QuoteCraft sections">
+      <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="quote">
+        Quote
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="catalog">
+        Catalog
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="brand">
+        Brand &amp; Pro
+      </button>
+    </nav>
+
+    <main class="app-main">
+      <!-- TAB 1: QUOTE BUILDER -->
+      <section class="tab-panel active" id="panel-quote" role="tabpanel">
+        <div class="card">
+          <div class="row-2">
+            <div class="field">
+              <label for="docType">Document Type</label>
+              <select id="docType">
+                <option value="QUOTATION">Quotation</option>
+                <option value="INVOICE">Invoice</option>
+                <option value="ESTIMATE">Estimate</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="validDays">Valid (Days)</label>
+              <input id="validDays" type="number" min="0" max="365" value="7" />
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="customerName">Customer Name</label>
+              <input id="customerName" type="text" placeholder="e.g. Ali Raza / Sarah" />
+            </div>
+            <div class="field">
+              <label for="customerPhone">Phone / WhatsApp</label>
+              <input id="customerPhone" type="tel" placeholder="+92 300 1234567" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <h2>Quick Add from Catalog</h2>
+          </div>
+          <div class="chip-grid" id="quickCatalogChips"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <h2>Line Items</h2>
+            <button type="button" class="btn-ghost btn-xs" id="addCustomItemBtn">+ Add Line</button>
+          </div>
+          <div class="items-list" id="lineItemsContainer"></div>
+
+          <div class="row-2 mt-10">
+            <div class="field">
+              <label for="discountPercent">Discount (%)</label>
+              <input id="discountPercent" type="number" min="0" max="100" step="0.5" value="0" />
+            </div>
+            <div class="field">
+              <label for="taxPercent">Tax / GST (%)</label>
+              <input id="taxPercent" type="number" min="0" max="100" step="0.5" value="0" />
+            </div>
+          </div>
+
+          <div class="field mt-10">
+            <label for="quoteNote">Extra Note (Optional)</label>
+            <input id="quoteNote" type="text" placeholder="e.g. Delivery within 3 business days" />
+          </div>
+
+          <div class="totals-box">
+            <div class="totals-row">
+              <span>Subtotal</span>
+              <strong id="subtotalDisplay">$0.00</strong>
+            </div>
+            <div class="totals-row" id="discountRow" hidden>
+              <span>Discount</span>
+              <strong id="discountDisplay">-$0.00</strong>
+            </div>
+            <div class="totals-row" id="taxRow" hidden>
+              <span>Tax / GST</span>
+              <strong id="taxDisplay">$0.00</strong>
+            </div>
+            <div class="totals-row grand">
+              <span>Grand Total</span>
+              <strong id="grandTotalDisplay">$0.00</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions-stack">
+          <button type="button" class="btn-primary" id="downloadPdfBtn">
+            Download Branded PDF
+          </button>
+          <div class="row-2">
+            <button type="button" class="btn-secondary" id="copyWhatsAppBtn">
+              Copy Chat Summary
+            </button>
+            <button type="button" class="btn-secondary" id="openWhatsAppBtn">
+              Send on WhatsApp
+            </button>
+          </div>
+          <p class="quota-note" id="quotaStatusText"></p>
+        </div>
+      </section>
+
+      <!-- TAB 2: SAVED CATALOG -->
+      <section class="tab-panel" id="panel-catalog" role="tabpanel" hidden>
+        <div class="card">
+          <h2>Add Catalog Item</h2>
+          <div class="field mt-8">
+            <label for="catName">Item / Service Name</label>
+            <input id="catName" type="text" placeholder="e.g. 5kW Hybrid Solar System" />
+          </div>
+          <div class="field mt-8">
+            <label for="catDesc">Short Description (Optional)</label>
+            <input id="catDesc" type="text" placeholder="Includes inverter & installation" />
+          </div>
+          <div class="row-2 mt-8">
+            <div class="field">
+              <label for="catPrice">Unit Price</label>
+              <input id="catPrice" type="number" min="0" step="0.01" placeholder="250" />
+            </div>
+            <div class="field align-end">
+              <button type="button" class="btn-primary btn-sm" id="saveCatalogItemBtn">
+                Save to Catalog
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Saved Items</h2>
+          <div class="catalog-list" id="catalogListContainer"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: BRAND & PRO LICENSE -->
+      <section class="tab-panel" id="panel-brand" role="tabpanel" hidden>
+        <div class="card">
+          <h2>Business Branding</h2>
+          <div class="field mt-8">
+            <label for="brandName">Company / Store Name</label>
+            <input id="brandName" type="text" placeholder="Your Business Name" />
+          </div>
+          <div class="field mt-8">
+            <label for="brandTagline">Tagline</label>
+            <input id="brandTagline" type="text" placeholder="e.g. Certified Solar Installers" />
+          </div>
+          <div class="row-2 mt-8">
+            <div class="field">
+              <label for="brandCurrency">Currency</label>
+              <select id="brandCurrency">
+                <option value="USD">USD ($)</option>
+                <option value="PKR">PKR (Rs)</option>
+                <option value="AED">AED</option>
+                <option value="GBP">GBP (£)</option>
+                <option value="EUR">EUR (€)</option>
+                <option value="SAR">SAR</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="brandColor">Brand Color</label>
+              <input id="brandColor" type="color" value="#4F46E5" />
+            </div>
+          </div>
+          <div class="row-2 mt-8">
+            <div class="field">
+              <label for="brandPhone">Business Phone</label>
+              <input id="brandPhone" type="tel" placeholder="+92 300 0000000" />
+            </div>
+            <div class="field">
+              <label for="brandEmail">Business Email</label>
+              <input id="brandEmail" type="email" placeholder="sales@company.com" />
+            </div>
+          </div>
+          <div class="field mt-8">
+            <label for="brandPayment">Payment / Bank / JazzCash Note</label>
+            <input id="brandPayment" type="text" placeholder="e.g. IBAN / JazzCash / 50% advance" />
+          </div>
+          <div class="field mt-8">
+            <label for="brandLogoInput">Company Logo (PNG/JPG — Pro removes watermark)</label>
+            <input id="brandLogoInput" type="file" accept="image/png,image/jpeg" />
+            <div class="logo-preview-row" id="logoPreviewRow" hidden>
+              <img id="logoPreviewImg" alt="Company logo preview" />
+              <button type="button" class="btn-ghost btn-xs" id="removeLogoBtn">Remove Logo</button>
+            </div>
+          </div>
+          <button type="button" class="btn-primary mt-10" id="saveBrandBtn">Save Brand Profile</button>
+        </div>
+
+        <div class="card pro-card">
+          <h2>QuoteCraft Pro License</h2>
+          <p class="helper-text" id="proStatusDetail">
+            Free plan includes 5 branded PDFs/day. Upgrade to Pro for unlimited PDFs, zero footer watermark, and custom logo header.
+          </p>
+          <div class="field mt-8">
+            <label for="licenseKeyInput">License Key</label>
+            <input id="licenseKeyInput" type="text" placeholder="QCPRO-XXXX-XXXX-XXXX" />
+          </div>
+          <div class="row-2 mt-8">
+            <button type="button" class="btn-primary btn-sm" id="activateLicenseBtn">Activate Pro</button>
+            <button type="button" class="btn-secondary btn-sm" id="deactivateLicenseBtn" hidden>
+              Deactivate
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+    <script type="module" src="sidepanel.js"></script>
+  </body>
+</html>

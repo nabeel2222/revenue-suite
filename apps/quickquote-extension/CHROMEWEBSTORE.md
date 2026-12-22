@@ -1,6 +1,6 @@
 # Chrome Web Store Listing — QuoteCraft – PDF Quote & Invoice for WhatsApp
 
-> Last Updated: 2026-12-21
+> Last Updated: 2026-12-22
 
 ## Store Listing
 
@@ -57,10 +57,10 @@ English
 | Asset | Dimensions | Status | Filename |
 |-------|-----------|--------|----------|
 | Store Icon [REQUIRED] | 128×128 PNG | ✅ Ready | `dist/icons/icon-128.png` |
-| Screenshot 1 [REQUIRED] | 1280×800 | ⬜ Capture unpacked side panel next to WhatsApp Web | `screenshots/01-quote-builder.png` |
-| Screenshot 2 [RECOMMENDED] | 1280×800 | ⬜ Capture generated branded A4 PDF output | `screenshots/02-branded-pdf.png` |
-| Screenshot 3 [RECOMMENDED] | 1280×800 | ⬜ Capture Saved Catalog + Brand & Pro tabs | `screenshots/03-catalog-branding.png` |
-| Small Promo Tile [RECOMMENDED] | 440×280 | ⬜ Optional promo banner | `screenshots/promo-440x280.png` |
+| Screenshot 1 [REQUIRED] | 1280×800 | ✅ Ready | `store-assets/01-whatsapp-quote-builder.png` |
+| Screenshot 2 [RECOMMENDED] | 1280×800 | ✅ Ready | `store-assets/02-catalog-and-branding.png` |
+| Screenshot 3 [RECOMMENDED] | 1280×800 | ✅ Ready | `store-assets/03-branded-pdf-showcase.png` |
+| Small Promo Tile [RECOMMENDED] | 440×280 | ✅ Ready | `store-assets/promo-small-440x280.png` |
 
 ## Permissions Justification
 
@@ -87,7 +87,9 @@ All user settings (business name, contact details, optional logo image, saved ca
 ## Privacy Policy
 
 **Privacy Policy URL** [REQUIRED]
-Host the text below on a public GitHub Pages / GitHub Gist / Notion page and paste the public URL in the Chrome Developer Dashboard:
+`https://nabeel2222.github.io/revenue-suite/privacy.html`
+
+*(Hosted from `docs/privacy.html` via GitHub Pages once you enable Pages on `main` → `/docs`.)*
 
 > **QuoteCraft PDF Privacy Policy (Effective 2026-12-21)**
 > QuoteCraft ("the Extension") respects your privacy. The Extension operates 100% locally inside your browser.
@@ -103,9 +105,10 @@ Host the text below on a public GitHub Pages / GitHub Gist / Notion page and pas
 
 ## Developer Info
 
-**Publisher Name** [REQUIRED]: *(Your Name / Studio Name)*
-**Contact Email** [REQUIRED]: *(Your Public Support Email)*
-**Support URL / Email** [RECOMMENDED]: *(GitHub Issues URL or Support Email)*
+**Publisher Name** [REQUIRED]: Nabeel Ahmed / QuoteCraft Studio
+**Contact Email** [REQUIRED]: *(Enter your public support email in the Chrome Developer Dashboard)*
+**Support URL / Email** [RECOMMENDED]: `https://github.com/nabeel2222/revenue-suite/issues`
+**Homepage URL** [RECOMMENDED]: `https://nabeel2222.github.io/revenue-suite/`
 
 ## Version History
 
