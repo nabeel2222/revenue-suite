@@ -191,6 +191,51 @@
         font-size: 12px;
         font-weight: 700;
       }
+      .cta-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+      .cta-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        text-decoration: none;
+        padding: 9px 15px;
+        border-radius: 9px;
+        font-size: 13px;
+        font-weight: 700;
+        transition: transform 0.12s ease, opacity 0.12s ease;
+      }
+      .cta-btn:hover { opacity: 0.92; transform: translateY(-1px); }
+      .cta-primary {
+        background: #10b981;
+        color: #052e16;
+      }
+      .cta-secondary {
+        background: #4f46e5;
+        color: #ffffff;
+      }
+      .cta-outline {
+        background: #f8fafc;
+        color: #0f172a;
+        border: 1px solid #cbd5e1;
+      }
+      .store-strip {
+        margin-top: 36px;
+        background: #0f172a;
+        color: #ffffff;
+        border-radius: 14px;
+        padding: 20px 24px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+      }
+      .store-strip h3 { margin: 0 0 4px; font-size: 16px; }
+      .store-strip p { margin: 0; font-size: 13px; color: #94a3b8; }
       .wf-grid {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
@@ -249,7 +294,10 @@
             <h2>Track 1: QuoteCraft – PDF Quote &amp; Invoice for WhatsApp (Live Side Panel)</h2>
             <p>Try it right now on the right → click a Catalog chip, enter a customer name, and click <strong>Download Branded PDF</strong> or <strong>Copy Chat Summary</strong>.</p>
           </div>
-          <span class="badge-ok">100% Offline • Free + Pro Tier</span>
+          <div class="cta-group">
+            <span class="badge-ok">100% Offline • Free + Pro Tier</span>
+            <a class="cta-btn cta-primary" href="https://nabeelwork1.gumroad.com/l/quotecraft-pro" target="_blank" rel="noopener">Buy Pro License ($14.99) →</a>
+          </div>
         </div>
 
         <div class="browser-frame">
@@ -301,7 +349,10 @@
             <h2>Track 2: Drop-In Shadow DOM Calculators &amp; WordPress .zip Plugin</h2>
             <p>All 3 presets below run from a single self-contained JS bundle (<code>quote-widget.js</code>) packaged inside <code>wp-quote-calculator.zip</code>. Drag sliders &amp; click Download PDF!</p>
           </div>
-          <span class="badge-ok">100% Client-Side • Zero Hosting</span>
+          <div class="cta-group">
+            <a class="cta-btn cta-primary" href="https://nabeelwork1.gumroad.com/l/wp-quote-calculator-kit" target="_blank" rel="noopener">Buy WP Plugin Kit ($29) →</a>
+            <a class="cta-btn cta-secondary" href="https://www.fiverr.com/nabeel_ahmad22/build-a-custom-web-quote-calculator-with-pdf-export-for-wordpress" target="_blank" rel="noopener">Order Custom Setup</a>
+          </div>
         </div>
 
         <div class="calcs-stack">
@@ -336,7 +387,10 @@
             <h2>Track 3: Importable n8n + WhatsApp Business AI Workflows</h2>
             <p>Ready-to-import JSON workflows inside <code>apps/n8n-whatsapp-templates/workflows/</code> with local Docker Compose setup.</p>
           </div>
-          <span class="badge-ok">2 Production Workflows Validated</span>
+          <div class="cta-group">
+            <a class="cta-btn cta-primary" href="https://nabeelwork1.gumroad.com/l/n8n-whatsapp-ai-pack" target="_blank" rel="noopener">Buy n8n Pack ($29) →</a>
+            <a class="cta-btn cta-secondary" href="https://www.fiverr.com/nabeel_ahmad22/build-custom-n8n-ai-workflows-and-whatsapp-business-automation" target="_blank" rel="noopener">Hire on Fiverr</a>
+          </div>
         </div>
 
         <div class="wf-grid">
@@ -363,19 +417,49 @@
           </div>
         </div>
       </section>
+      <div class="store-strip">
+        <div>
+          <h3>Ready to launch this on your website or WhatsApp?</h3>
+          <p>Download instant turnkey kits on Gumroad (one-time license, zero monthly fees) or book custom installation on Fiverr.</p>
+        </div>
+        <div class="cta-group">
+          <a class="cta-btn cta-primary" href="https://nabeelwork1.gumroad.com/l/quotecraft-pro" target="_blank" rel="noopener">QuoteCraft Pro ($14.99)</a>
+          <a class="cta-btn cta-primary" href="https://nabeelwork1.gumroad.com/l/wp-quote-calculator-kit" target="_blank" rel="noopener">WP Calculator Kit ($29)</a>
+          <a class="cta-btn cta-primary" href="https://nabeelwork1.gumroad.com/l/n8n-whatsapp-ai-pack" target="_blank" rel="noopener">n8n AI Pack ($29)</a>
+          <a class="cta-btn cta-secondary" href="https://www.fiverr.com/nabeel_ahmad22" target="_blank" rel="noopener">Custom Build (Fiverr)</a>
+        </div>
+      </div>
     </main>
 
+    <script>
+      // Allow personalized live demo links: ?tab=calculators&brand=SolarFaisalabad&currency=PKR
+      (function () {
+        const params = new URLSearchParams(window.location.search);
+        const brand = (params.get("brand") || "").trim().slice(0, 60);
+        const currency = (params.get("currency") || "").trim().toUpperCase();
+        const whatsapp = (params.get("whatsapp") || "").trim();
+        const allowedCurrencies = ["USD", "PKR", "AED", "EUR", "GBP", "CAD", "AUD", "SAR"];
+        document.querySelectorAll("[data-quickquote-calc]").forEach((el) => {
+          if (brand) el.setAttribute("data-company", brand);
+          if (allowedCurrencies.includes(currency)) el.setAttribute("data-currency", currency);
+          if (whatsapp) el.setAttribute("data-whatsapp", whatsapp);
+        });
+      })();
+    </script>
     <script src="./quote-widget.js"></script>
     <script>
       const buttons = document.querySelectorAll(".nav-btn");
       const sections = document.querySelectorAll(".section");
+      const activateTab = (target) => {
+        buttons.forEach((b) => b.classList.toggle("active", b.dataset.target === target));
+        sections.forEach((s) => s.classList.toggle("active", s.id === target));
+      };
       buttons.forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const target = btn.dataset.target;
-          buttons.forEach((b) => b.classList.toggle("active", b === btn));
-          sections.forEach((s) => s.classList.toggle("active", s.id === target));
-        });
+        btn.addEventListener("click", () => activateTab(btn.dataset.target));
       });
+      const tabParam = (new URLSearchParams(window.location.search).get("tab") || "").toLowerCase();
+      if (tabParam === "calculators" || tabParam === "track-2" || tabParam === "2") activateTab("track-2");
+      if (tabParam === "n8n" || tabParam === "whatsapp" || tabParam === "track-3" || tabParam === "3") activateTab("track-3");
     </script>
   </body>
 </html>
